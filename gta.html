@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GTA 5 Online Profile Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c1a25 0%, #0a1520 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f39c12;
+            position: relative;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .logo i {
+            color: #f39c12;
+            font-size: 2.5rem;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(to right, #f39c12, #e74c3c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #95a5a6;
+            margin-top: 5px;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: rgba(30, 40, 50, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border-left: 5px solid #f39c12;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card h2 {
+            color: #f39c12;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card h2 i {
+            font-size: 1.3rem;
+        }
+        
+        .stats {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2ecc71;
+        }
+        
+        .section {
+            background: rgba(30, 40, 50, 0.8);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .section-title {
+            color: #f39c12;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #e67e22, #d35400);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(to right, #d35400, #c0392b);
+            transform: scale(1.05);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, #3498db, #2980b9);
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(to right, #2980b9, #1f639b);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(to right, #c0392b, #a93226);
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #34495e;
+            border-radius: 6px;
+            color: white;
+            font-size: 1rem;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #f39c12;
+        }
+        
+        .item-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .item {
+            background: rgba(40, 55, 70, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            transition: all 0.3s ease;
+        }
+        
+        .item:hover {
+            background: rgba(50, 70, 90, 0.9);
+        }
+        
+        .car-item {
+            border-left-color: #9b59b6;
+        }
+        
+        .property-item {
+            border-left-color: #2ecc71;
+        }
+        
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .item-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #f1c40f;
+        }
+        
+        .item-value {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+        
+        .item-details {
+            font-size: 0.9rem;
+            color: #bdc3c7;
+            margin-top: 5px;
+        }
+        
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #95a5a6;
+            font-style: italic;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #7f8c8d;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: #1e2a36;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            color: #f39c12;
+            font-size: 1.5rem;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: #95a5a6;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .close-modal:hover {
+            color: #f39c12;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #bdc3c7;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #2ecc71;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1001;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+        
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .notification.error {
+            background: #e74c3c;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #34495e;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .input-group {
+                min-width: 100%;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-car-crash"></i>
+                <h1>GTA 5 Online Profile</h1>
+                <i class="fas fa-home"></i>
+            </div>
+            <p class="subtitle">Manage your cars, properties, money, and export your data</p>
+        </header>
+        
+        <div class="dashboard">
+            <div class="card">
+                <h2><i class="fas fa-money-bill-wave"></i> Total Cash</h2>
+                <div class="stats" id="total-cash">$2,350,000</div>
+                <p class="item-details">Bank: $1,850,000 | On Hand: $500,000</p>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-car"></i> Vehicles Owned</h2>
+                <div class="stats" id="total-cars">7</div>
+                <p class="item-details">Super: 2 | Sports: 3 | Muscle: 2</p>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-building"></i> Properties</h2>
+                <div class="stats" id="total-properties">5</div>
+                <p class="item-details">Apartments: 3 | Garages: 1 | Businesses: 1</p>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="input-group">
+                <input type="text" id="rockstar-url" placeholder="Enter Rockstar Games Social Club Profile URL">
+            </div>
+            <button class="btn btn-secondary" id="fetch-profile">
+                <i class="fas fa-download"></i> Fetch Profile Data
+            </button>
+            <button class="btn" id="export-pdf">
+                <i class="fas fa-file-pdf"></i> Export as PDF
+            </button>
+            <button class="btn" id="export-excel">
+                <i class="fas fa-file-excel"></i> Export as Excel
+            </button>
+            <button class="btn btn-secondary" id="import-data">
+                <i class="fas fa-file-upload"></i> Import Data
+            </button>
+        </div>
+        
+        <div class="section">
+            <div class="section-header">
+                <h3 class="section-title"><i class="fas fa-car"></i> My Garage</h3>
+                <button class="btn" id="add-car-btn">
+                    <i class="fas fa-plus"></i> Add Vehicle
+                </button>
+            </div>
+            
+            <div class="item-list" id="car-list">
+                <!-- Cars will be dynamically added here -->
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-header">
+                <h3 class="section-title"><i class="fas fa-home"></i> My Properties</h3>
+                <button class="btn" id="add-property-btn">
+                    <i class="fas fa-plus"></i> Add Property
+                </button>
+            </div>
+            
+            <div class="item-list" id="property-list">
+                <!-- Properties will be dynamically added here -->
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-header">
+                <h3 class="section-title"><i class="fas fa-coins"></i> Financial Summary</h3>
+                <button class="btn" id="edit-money-btn">
+                    <i class="fas fa-edit"></i> Edit Money
+                </button>
+            </div>
+            
+            <div class="item-list">
+                <div class="item">
+                    <div class="item-header">
+                        <div class="item-name">Cash on Hand</div>
+                        <div class="item-value" id="cash-on-hand">$500,000</div>
+                    </div>
+                    <div class="item-details">Immediately accessible cash</div>
+                </div>
+                
+                <div class="item">
+                    <div class="item-header">
+                        <div class="item-name">Bank Balance</div>
+                        <div class="item-value" id="bank-balance">$1,850,000</div>
+                    </div>
+                    <div class="item-details">Deposited in Maze Bank</div>
+                </div>
+                
+                <div class="item">
+                    <div class="item-header">
+                        <div class="item-name">Total Assets Value</div>
+                        <div class="item-value" id="assets-value">$8,250,000</div>
+                    </div>
+                    <div class="item-details">Cars + Properties + Businesses</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Car Modal -->
+    <div class="modal" id="car-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Vehicle</h3>
+                <button class="close-modal" id="close-car-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="car-name">Vehicle Name</label>
+                <input type="text" id="car-name" placeholder="e.g., Pegassi Zentorno">
+            </div>
+            <div class="form-group">
+                <label for="car-type">Vehicle Type</label>
+                <select id="car-type">
+                    <option value="Super">Super</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Muscle">Muscle</option>
+                    <option value="Sports Classic">Sports Classic</option>
+                    <option value="Off-Road">Off-Road</option>
+                    <option value="Sedan">Sedan</option>
+                    <option value="Motorcycle">Motorcycle</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="car-value">Value</label>
+                <input type="text" id="car-value" placeholder="e.g., 750000">
+            </div>
+            <div class="form-group">
+                <label for="car-location">Garage Location</label>
+                <input type="text" id="car-location" placeholder="e.g., Eclipse Towers Garage">
+            </div>
+            <button class="btn" id="save-car-btn">Save Vehicle</button>
+        </div>
+    </div>
+    
+    <!-- Add Property Modal -->
+    <div class="modal" id="property-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Property</h3>
+                <button class="close-modal" id="close-property-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="property-name">Property Name</label>
+                <input type="text" id="property-name" placeholder="e.g., Eclipse Towers Penthouse">
+            </div>
+            <div class="form-group">
+                <label for="property-type">Property Type</label>
+                <select id="property-type">
+                    <option value="Apartment">Apartment</option>
+                    <option value="Garage">Garage</option>
+                    <option value="Office">Office</option>
+                    <option value="Nightclub">Nightclub</option>
+                    <option value="Bunker">Bunker</option>
+                    <option value="Facility">Facility</option>
+                    <option value="Hangar">Hangar</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="property-value">Value</label>
+                <input type="text" id="property-value" placeholder="e.g., 1500000">
+            </div>
+            <div class="form-group">
+                <label for="property-location">Location</label>
+                <input type="text" id="property-location" placeholder="e.g., Downtown Los Santos">
+            </div>
+            <button class="btn" id="save-property-btn">Save Property</button>
+        </div>
+    </div>
+    
+    <!-- Edit Money Modal -->
+    <div class="modal" id="money-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Financial Details</h3>
+                <button class="close-modal" id="close-money-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="cash-hand">Cash on Hand</label>
+                <input type="text" id="cash-hand" placeholder="e.g., 500000">
+            </div>
+            <div class="form-group">
+                <label for="bank-money">Bank Balance</label>
+                <input type="text" id="bank-money" placeholder="e.g., 1850000">
+            </div>
+            <button class="btn" id="save-money-btn">Update Finances</button>
+        </div>
+    </div>
+    
+    <!-- Import Data Modal -->
+    <div class="modal" id="import-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Import Profile Data</h3>
+                <button class="close-modal" id="close-import-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="import-type">Import From</label>
+                <select id="import-type">
+                    <option value="json">JSON File</option>
+                    <option value="excel">Excel File</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="file-input">Select File</label>
+                <input type="file" id="file-input" accept=".json,.xlsx,.xls">
+            </div>
+            <div class="form-group">
+                <input type="checkbox" id="replace-data">
+                <label for="replace-data" style="display: inline; margin-left: 8px;">Replace existing data</label>
+            </div>
+            <button class="btn" id="process-import-btn">Import Data</button>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text">Profile saved successfully!</span>
+    </div>
+    
+    <footer>
+        <p>GTA 5 Online Profile Manager &copy; 2023 | Data stored locally in your browser</p>
+        <p>This is a fan-made tool and is not affiliated with Rockstar Games.</p>
+    </footer>
+    </div>
+    
+    <script>
+        // Initialize data from localStorage or with default values
+        let profileData = {
+            cashOnHand: 500000,
+            bankBalance: 1850000,
+            cars: [
+                {id: 1, name: "Pegassi Zentorno", type: "Super", value: 750000, location: "Eclipse Towers Garage"},
+                {id: 2, name: "Grotti Turismo R", type: "Super", value: 500000, location: "Eclipse Towers Garage"},
+                {id: 3, name: "Annis Elegy RH8", type: "Sports", value: 95000, location: "Del Perro Garage"},
+                {id: 4, name: "Dewbauchee Vagner", type: "Super", value: 1530000, location: "Nightclub Garage"},
+                {id: 5, name: "Imponte Dukes", type: "Muscle", value: 62000, location: "Eclipse Towers Garage"},
+                {id: 6, name: "Albany Roosevelt", type: "Sports Classic", value: 750000, location: "Office Garage"},
+                {id: 7, name: "Nagasaki Shotaro", type: "Motorcycle", value: 2250000, location: "Clubhouse"}
+            ],
+            properties: [
+                {id: 1, name: "Eclipse Towers Penthouse", type: "Apartment", value: 1500000, location: "West Vinewood"},
+                {id: 2, name: "Del Perro Heights", type: "Apartment", value: 205000, location: "Del Perro"},
+                {id: 3, name: "Maze Bank West", type: "Office", value: 1000000, location: "Downtown Los Santos"},
+                {id: 4, name: "Nightclub - Vinewood", type: "Nightclub", value: 1800000, location: "Vinewood"},
+                {id: 5, name: "Arcade - Videogeddon", type: "Business", value: 2350000, location: "La Mesa"}
+            ]
+        };
+
+        // Load data from localStorage if available
+        function loadData() {
+            const savedData = localStorage.getItem('gta5ProfileData');
+            if (savedData) {
+                profileData = JSON.parse(savedData);
+                showNotification('Profile data loaded from browser storage');
+            }
+            updateUI();
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('gta5ProfileData', JSON.stringify(profileData));
+            showNotification('Profile data saved to browser storage');
+        }
+
+        // Update the UI with current data
+        function updateUI() {
+            // Update financial summary
+            document.getElementById('total-cash').textContent = formatMoney(profileData.cashOnHand + profileData.bankBalance);
+            document.getElementById('cash-on-hand').textContent = formatMoney(profileData.cashOnHand);
+            document.getElementById('bank-balance').textContent = formatMoney(profileData.bankBalance);
+            
+            // Calculate total assets value
+            const carsValue = profileData.cars.reduce((total, car) => total + car.value, 0);
+            const propertiesValue = profileData.properties.reduce((total, property) => total + property.value, 0);
+            const assetsValue = carsValue + propertiesValue;
+            document.getElementById('assets-value').textContent = formatMoney(assetsValue);
+            
+            // Update car stats
+            document.getElementById('total-cars').textContent = profileData.cars.length;
+            const carTypes = {};
+            profileData.cars.forEach(car => {
+                carTypes[car.type] = (carTypes[car.type] || 0) + 1;
+            });
+            const carDetails = Object.entries(carTypes).map(([type, count]) => `${type}: ${count}`).join(' | ');
+            document.querySelector('#total-cars + .item-details').textContent = carDetails || 'No vehicles';
+            
+            // Update property stats
+            document.getElementById('total-properties').textContent = profileData.properties.length;
+            const propertyTypes = {};
+            profileData.properties.forEach(property => {
+                propertyTypes[property.type] = (propertyTypes[property.type] || 0) + 1;
+            });
+            const propertyDetails = Object.entries(propertyTypes).map(([type, count]) => `${type}: ${count}`).join(' | ');
+            document.querySelector('#total-properties + .item-details').textContent = propertyDetails || 'No properties';
+            
+            // Update car list
+            const carList = document.getElementById('car-list');
+            if (profileData.cars.length === 0) {
+                carList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-car-crash"></i>
+                        <p>No vehicles in your garage. Add some cars to get started!</p>
+                    </div>
+                `;
+            } else {
+                carList.innerHTML = profileData.cars.map(car => `
+                    <div class="item car-item" data-id="${car.id}">
+                        <div class="item-header">
+                            <div class="item-name">${car.name}</div>
+                            <div class="item-value">${formatMoney(car.value)}</div>
+                        </div>
+                        <div class="item-details">
+                            <div>Type: ${car.type}</div>
+                            <div>Garage: ${car.location}</div>
+                        </div>
+                        <button class="delete-btn delete-car" data-id="${car.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+            
+            // Update property list
+            const propertyList = document.getElementById('property-list');
+            if (profileData.properties.length === 0) {
+                propertyList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-building"></i>
+                        <p>No properties owned. Add some properties to get started!</p>
+                    </div>
+                `;
+            } else {
+                propertyList.innerHTML = profileData.properties.map(property => `
+                    <div class="item property-item" data-id="${property.id}">
+                        <div class="item-header">
+                            <div class="item-name">${property.name}</div>
+                            <div class="item-value">${formatMoney(property.value)}</div>
+                        </div>
+                        <div class="item-details">
+                            <div>Type: ${property.type}</div>
+                            <div>Location: ${property.location}</div>
+                        </div>
+                        <button class="delete-btn delete-property" data-id="${property.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Format money with dollar sign and commas
+        function formatMoney(amount) {
+            return '$' + amount.toLocaleString('en-US');
+        }
+
+        // Parse money string to number
+        function parseMoney(moneyString) {
+            return parseInt(moneyString.replace(/\$|,/g, '')) || 0;
+        }
+
+        // Show notification
+        function showNotification(message, isError = false) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notification-text');
+            
+            notificationText.textContent = message;
+            
+            if (isError) {
+                notification.classList.add('error');
+            } else {
+                notification.classList.remove('error');
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Generate PDF
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Add title
+            doc.setFontSize(20);
+            doc.setTextColor(243, 156, 18);
+            doc.text('GTA 5 Online Profile', 20, 20);
+            
+            // Add financial summary
+            doc.setFontSize(14);
+            doc.setTextColor(46, 204, 113);
+            doc.text('Financial Summary', 20, 40);
+            
+            doc.setFontSize(12);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`Cash on Hand: ${formatMoney(profileData.cashOnHand)}`, 30, 50);
+            doc.text(`Bank Balance: ${formatMoney(profileData.bankBalance)}`, 30, 58);
+            doc.text(`Total Cash: ${formatMoney(profileData.cashOnHand + profileData.bankBalance)}`, 30, 66);
+            
+            // Add cars
+            doc.setFontSize(14);
+            doc.setTextColor(155, 89, 182);
+            doc.text(`Vehicles Owned (${profileData.cars.length})`, 20, 80);
+            
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            let yPos = 90;
+            profileData.cars.forEach((car, index) => {
+                if (yPos > 270) {
+                    doc.addPage();
+                    yPos = 20;
+                }
+                doc.text(`${index + 1}. ${car.name} - ${car.type} - ${formatMoney(car.value)}`, 30, yPos);
+                yPos += 8;
+            });
+            
+            // Add properties
+            yPos += 5;
+            if (yPos > 270) {
+                doc.addPage();
+                yPos = 20;
+            }
+            
+            doc.setFontSize(14);
+            doc.setTextColor(46, 204, 113);
+            doc.text(`Properties Owned (${profileData.properties.length})`, 20, yPos);
+            
+            yPos += 10;
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            profileData.properties.forEach((property, index) => {
+                if (yPos > 270) {
+                    doc.addPage();
+                    yPos = 20;
+                }
+                doc.text(`${index + 1}. ${property.name} - ${property.type} - ${formatMoney(property.value)}`, 30, yPos);
+                yPos += 8;
+            });
+            
+            // Save the PDF
+            doc.save('gta5-profile.pdf');
+            showNotification('PDF exported successfully');
+        }
+
+        // Generate Excel
+        function generateExcel() {
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            
+            // Financial data
+            const financialData = [
+                ['Financial Summary', ''],
+                ['Cash on Hand', profileData.cashOnHand],
+                ['Bank Balance', profileData.bankBalance],
+                ['Total Cash', profileData.cashOnHand + profileData.bankBalance],
+                ['', ''],
+                ['Assets Summary', ''],
+                ['Total Vehicles', profileData.cars.length],
+                ['Total Properties', profileData.properties.length],
+                ['Total Assets Value', profileData.cars.reduce((a, b) => a + b.value, 0) + 
+                                        profileData.properties.reduce((a, b) => a + b.value, 0)]
+            ];
+            
+            const financialSheet = XLSX.utils.aoa_to_sheet(financialData);
+            XLSX.utils.book_append_sheet(wb, financialSheet, 'Financial Summary');
+            
+            // Cars data
+            const carsData = [
+                ['Vehicle Name', 'Type', 'Value', 'Garage Location']
+            ];
+            
+            profileData.cars.forEach(car => {
+                carsData.push([car.name, car.type, car.value, car.location]);
+            });
+            
+            const carsSheet = XLSX.utils.aoa_to_sheet(carsData);
+            XLSX.utils.book_append_sheet(wb, carsSheet, 'Vehicles');
+            
+            // Properties data
+            const propertiesData = [
+                ['Property Name', 'Type', 'Value', 'Location']
+            ];
+            
+            profileData.properties.forEach(property => {
+                propertiesData.push([property.name, property.type, property.value, property.location]);
+            });
+            
+            const propertiesSheet = XLSX.utils.aoa_to_sheet(propertiesData);
+            XLSX.utils.book_append_sheet(wb, propertiesSheet, 'Properties');
+            
+            // Save the file
+            XLSX.writeFile(wb, 'gta5-profile.xlsx');
+            showNotification('Excel file exported successfully');
+        }
+
+        // Import data from file
+        function importData(file, type, replace) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    if (type === 'json') {
+                        const importedData = JSON.parse(e.target.result);
+                        
+                        if (replace) {
+                            profileData = importedData;
+                        } else {
+                            // Merge data
+                            if (importedData.cashOnHand !== undefined) profileData.cashOnHand = importedData.cashOnHand;
+                            if (importedData.bankBalance !== undefined) profileData.bankBalance = importedData.bankBalance;
+                            
+                            // Merge cars
+                            if (importedData.cars) {
+                                const maxCarId = profileData.cars.length > 0 ? 
+                                    Math.max(...profileData.cars.map(c => c.id)) : 0;
+                                
+                                importedData.cars.forEach((car, index) => {
+                                    // Check if car already exists
+                                    const existingCarIndex = profileData.cars.findIndex(c => 
+                                        c.name === car.name && c.type === car.type);
+                                    
+                                    if (existingCarIndex === -1) {
+                                        car.id = maxCarId + index + 1;
+                                        profileData.cars.push(car);
+                                    }
+                                });
+                            }
+                            
+                            // Merge properties
+                            if (importedData.properties) {
+                                const maxPropertyId = profileData.properties.length > 0 ? 
+                                    Math.max(...profileData.properties.map(p => p.id)) : 0;
+                                
+                                importedData.properties.forEach((property, index) => {
+                                    // Check if property already exists
+                                    const existingPropertyIndex = profileData.properties.findIndex(p => 
+                                        p.name === property.name && p.type === property.type);
+                                    
+                                    if (existingPropertyIndex === -1) {
+                                        property.id = maxPropertyId + index + 1;
+                                        profileData.properties.push(property);
+                                    }
+                                });
+                            }
+                        }
+                        
+                        saveData();
+                        updateUI();
+                        showNotification('Data imported successfully');
+                    } else if (type === 'excel') {
+                        // For demo purposes, we'll just show a message
+                        showNotification('Excel import would be implemented here with proper parsing', false);
+                    }
+                } catch (error) {
+                    showNotification('Error importing data: ' + error.message, true);
+                }
+                
+                document.getElementById('import-modal').style.display = 'none';
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // Fetch profile from Rockstar URL (mock function for demo)
+        function fetchRockstarProfile(url) {
+            if (!url || !url.includes('rockstargames.com')) {
+                showNotification('Please enter a valid Rockstar Games Social Club URL', true);
+                return;
+            }
+            
+            // Mock data for demonstration
+            // In a real implementation, you would fetch actual data from the URL
+            showNotification('Fetching profile data from Rockstar...', false);
+            
+            // Simulate API call delay
+            setTimeout(() => {
+                const mockData = {
+                    cashOnHand: 750000,
+                    bankBalance: 2250000,
+                    cars: [
+                        {id: Date.now() + 1, name: "Ocelot Pariah", type: "Sports", value: 1420000, location: "Office Garage"},
+                        {id: Date.now() + 2, name: "Principe Deveste Eight", type: "Super", value: 1850000, location: "Nightclub Garage"}
+                    ],
+                    properties: [
+                        {id: Date.now() + 3, name: "Fort Zancudo Hangar", type: "Hangar", value: 3250000, location: "Fort Zancudo"}
+                    ]
+                };
+                
+                // Merge mock data with existing data
+                mockData.cars.forEach(car => {
+                    car.id = profileData.cars.length > 0 ? 
+                        Math.max(...profileData.cars.map(c => c.id)) + 1 : 1;
+                    profileData.cars.push(car);
+                });
+                
+                mockData.properties.forEach(property => {
+                    property.id = profileData.properties.length > 0 ? 
+                        Math.max(...profileData.properties.map(p => p.id)) + 1 : 1;
+                    profileData.properties.push(property);
+                });
+                
+                profileData.cashOnHand = mockData.cashOnHand;
+                profileData.bankBalance = mockData.bankBalance;
+                
+                saveData();
+                updateUI();
+                showNotification('Profile data fetched and merged successfully');
+            }, 1500);
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load data on page load
+            loadData();
+            
+            // Add car button
+            document.getElementById('add-car-btn').addEventListener('click', function() {
+                document.getElementById('car-modal').style.display = 'flex';
+            });
+            
+            // Close car modal
+            document.getElementById('close-car-modal').addEventListener('click', function() {
+                document.getElementById('car-modal').style.display = 'none';
+            });
+            
+            // Save car
+            document.getElementById('save-car-btn').addEventListener('click', function() {
+                const name = document.getElementById('car-name').value;
+                const type = document.getElementById('car-type').value;
+                const value = parseInt(document.getElementById('car-value').value) || 0;
+                const location = document.getElementById('car-location').value;
+                
+                if (!name || !location) {
+                    showNotification('Please fill in all required fields', true);
+                    return;
+                }
+                
+                const newId = profileData.cars.length > 0 ? 
+                    Math.max(...profileData.cars.map(c => c.id)) + 1 : 1;
+                
+                profileData.cars.push({
+                    id: newId,
+                    name: name,
+                    type: type,
+                    value: value,
+                    location: location
+                });
+                
+                saveData();
+                updateUI();
+                document.getElementById('car-modal').style.display = 'none';
+                
+                // Clear form
+                document.getElementById('car-name').value = '';
+                document.getElementById('car-value').value = '';
+                document.getElementById('car-location').value = '';
+                
+                showNotification('Vehicle added successfully');
+            });
+            
+            // Add property button
+            document.getElementById('add-property-btn').addEventListener('click', function() {
+                document.getElementById('property-modal').style.display = 'flex';
+            });
+            
+            // Close property modal
+            document.getElementById('close-property-modal').addEventListener('click', function() {
+                document.getElementById('property-modal').style.display = 'none';
+            });
+            
+            // Save property
+            document.getElementById('save-property-btn').addEventListener('click', function() {
+                const name = document.getElementById('property-name').value;
+                const type = document.getElementById('property-type').value;
+                const value = parseInt(document.getElementById('property-value').value) || 0;
+                const location = document.getElementById('property-location').value;
+                
+                if (!name || !location) {
+                    showNotification('Please fill in all required fields', true);
+                    return;
+                }
+                
+                const newId = profileData.properties.length > 0 ? 
+                    Math.max(...profileData.properties.map(p => p.id)) + 1 : 1;
+                
+                profileData.properties.push({
+                    id: newId,
+                    name: name,
+                    type: type,
+                    value: value,
+                    location: location
+                });
+                
+                saveData();
+                updateUI();
+                document.getElementById('property-modal').style.display = 'none';
+                
+                // Clear form
+                document.getElementById('property-name').value = '';
+                document.getElementById('property-value').value = '';
+                document.getElementById('property-location').value = '';
+                
+                showNotification('Property added successfully');
+            });
+            
+            // Edit money button
+            document.getElementById('edit-money-btn').addEventListener('click', function() {
+                document.getElementById('cash-hand').value = profileData.cashOnHand;
+                document.getElementById('bank-money').value = profileData.bankBalance;
+                document.getElementById('money-modal').style.display = 'flex';
+            });
+            
+            // Close money modal
+            document.getElementById('close-money-modal').addEventListener('click', function() {
+                document.getElementById('money-modal').style.display = 'none';
+            });
+            
+            // Save money
+            document.getElementById('save-money-btn').addEventListener('click', function() {
+                const cash = parseInt(document.getElementById('cash-hand').value) || 0;
+                const bank = parseInt(document.getElementById('bank-money').value) || 0;
+                
+                profileData.cashOnHand = cash;
+                profileData.bankBalance = bank;
+                
+                saveData();
+                updateUI();
+                document.getElementById('money-modal').style.display = 'none';
+                showNotification('Financial details updated successfully');
+            });
+            
+            // Delete car
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.delete-car')) {
+                    const carId = parseInt(e.target.closest('.delete-car').getAttribute('data-id'));
+                    profileData.cars = profileData.cars.filter(car => car.id !== carId);
+                    saveData();
+                    updateUI();
+                    showNotification('Vehicle removed from garage');
+                }
+            });
+            
+            // Delete property
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.delete-property')) {
+                    const propertyId = parseInt(e.target.closest('.delete-property').getAttribute('data-id'));
+                    profileData.properties = profileData.properties.filter(property => property.id !== propertyId);
+                    saveData();
+                    updateUI();
+                    showNotification('Property removed');
+                }
+            });
+            
+            // Export PDF
+            document.getElementById('export-pdf').addEventListener('click', generatePDF);
+            
+            // Export Excel
+            document.getElementById('export-excel').addEventListener('click', generateExcel);
+            
+            // Import data
+            document.getElementById('import-data').addEventListener('click', function() {
+                document.getElementById('import-modal').style.display = 'flex';
+            });
+            
+            // Close import modal
+            document.getElementById('close-import-modal').addEventListener('click', function() {
+                document.getElementById('import-modal').style.display = 'none';
+            });
+            
+            // Process import
+            document.getElementById('process-import-btn').addEventListener('click', function() {
+                const fileInput = document.getElementById('file-input');
+                const importType = document.getElementById('import-type').value;
+                const replaceData = document.getElementById('replace-data').checked;
+                
+                if (fileInput.files.length === 0) {
+                    showNotification('Please select a file to import', true);
+                    return;
+                }
+                
+                importData(fileInput.files[0], importType, replaceData);
+                fileInput.value = '';
+            });
+            
+            // Fetch Rockstar profile
+            document.getElementById('fetch-profile').addEventListener('click', function() {
+                const url = document.getElementById('rockstar-url').value;
+                fetchRockstarProfile(url);
+            });
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    e.target.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
